@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
 using namespace std;
 class Subject {
     string name;
@@ -10,19 +11,26 @@ public:
         completed = 0;
     }
     void getData() {
-        cout << "\nEnter subject name: ";
-        getline(cin, name);
-
-        cout << "Enter total topics: ";
-        cin >> total;
-
-        cout << "Enter completed topics: ";
-        cin >> completed;
-        cin.ignore();
+    cout << "\nEnter subject name: ";
+    getline(cin, name);
+    cout << "Enter total topics: ";
+    cin >> total;
+    if (cin.fail() || total <= 0) {
+        throw invalid_argument("Total topics must be greater than 0!");
     }
-    Subject& operator+=(int n) {
-        completed += n;
-        return *this;
+    cout << "Enter completed topics: ";
+    cin >> completed;
+    if (cin.fail() || completed < 0 || completed > total) {
+        throw invalid_argument("Invalid completed topics!");
+    }
+    cin.ignore();
+    }
+   Subject& operator+=(int n) {
+    if (n < 0 || completed + n > total) {
+        throw invalid_argument("Invalid additional topics!");
+    }
+    completed += n;
+    return *this;
     }
     bool operator>(Subject s) {
         return (completed * 100.0 / total) >
@@ -49,27 +57,34 @@ public:
     }
 };
 int main() {
-    Subject s[10];
-    int n, update;
-    cout << "Enter number of subjects (2-10): ";
-    cin >> n;
-    cin.ignore();
-    if (n < 2 || n > 10) {
-        cout << "Invalid number of subjects!";
-        return 0;
-    }
-    for (int i = 0; i < n; i++) {
-        s[i].getData();
-        cout << "Enter additional completed topics: ";
-        cin >> update;
+    try {
+        Subject s[10];
+        int n, update;
+        cout << "Enter number of subjects (2-10): ";
+        cin >> n;
+        if (cin.fail() || n < 2 || n > 10) {
+            throw invalid_argument("Invalid number of subjects!");
+        }
         cin.ignore();
-        s[i] += update;
+        for (int i = 0; i < n; i++) {
+            s[i].getData();
+            cout << "Enter additional completed topics: ";
+            cin >> update;
+            if (cin.fail()) {
+                throw invalid_argument("Please enter a valid number!");
+            }
+            cin.ignore();
+            s[i] += update;
+        }
+        cout << "\n===== SUBJECT REPORT =====\n";
+        for (int i = 0; i < n; i++) {
+            s[i].display();
+        }
+        cout << "\n===== SUBJECT COMPARISON =====\n";
+        s[0].compare(s[1]);
     }
-    cout << "\n===== SUBJECT REPORT =====\n";
-    for (int i = 0; i < n; i++) {
-        s[i].display();
+    catch (exception& e) {
+        cout << "\nError: " << e.what() << endl;
     }
-    cout << "\n===== SUBJECT COMPARISON =====\n";
-    s[0].compare(s[1]);
     return 0;
 }
