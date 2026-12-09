@@ -4,11 +4,12 @@
 using namespace std;
 class Subject {
     string name;
-    int total, completed;
+    int total, completed, planned;
 public:
     Subject() {
         total = 0;
         completed = 0;
+        planned = 0;
     }
     void getData() {
     cout << "\nEnter subject name: ";
@@ -22,6 +23,12 @@ public:
     cin >> completed;
     if (cin.fail() || completed < 0 || completed > total) {
         throw invalid_argument("Invalid completed topics!");
+    }
+    cout << "Enter planned topics: ";
+    cin >> planned;
+
+    if (cin.fail() || planned < 0 || planned > total) {
+        throw invalid_argument("Invalid planned topics!");
     }
     cin.ignore();
     }
@@ -46,6 +53,9 @@ public:
         cout << "\nRemaining Topics: " << -(*this);
         cout << "\nCoverage: "
              << completed * 100.0 / total << "%\n";
+        cout<<"\n";
+        checkProgress();
+        cout<<"\n";
     }
     void compare(Subject s) {
         if (*this > s)
@@ -54,6 +64,14 @@ public:
             cout << s.name << " has better coverage.\n";
         else
             cout << "Both subjects have equal coverage.\n";
+    }
+    void checkProgress() {
+    if (completed < planned) {
+        cout << "Status: Behind Schedule!";
+    }
+    else {
+        cout << "Status: On Track!";
+    }
     }
 };
 int main() {
